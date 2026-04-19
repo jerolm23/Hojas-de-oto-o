@@ -1,378 +1,1015 @@
 "use client";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import Header from '@/components/header/page';
-import Footer from '@/components/footer/page';
-import { Heart, Home, Utensils, Stethoscope, TreePine, Users, Wifi, Shield, Sun, Moon, ChevronRight, ChevronLeft, X, MapPin, Phone, Clock } from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import Header from "@/components/header/page";
+import Footer from "@/components/footer/page";
+import {
+  Heart,
+  Home,
+  Utensils,
+  Stethoscope,
+  TreePine,
+  Users,
+  Wifi,
+  Shield,
+  Sun,
+  Moon,
+  ChevronRight,
+  ChevronLeft,
+  X,
+  MapPin,
+  Phone,
+  Clock,
+} from "lucide-react";
 
-const Instalaciones = () => {
+const TEAL = "#537473";
+const TEAL_LIGHT = "#8AEAE5";
+const TEXT_DARK = "#1f2f2e";
+const TEXT_MID = "#6a8a89";
+const BG_SOFT = "#f7fbfb";
+
+const areas = [
+  {
+    id: "habitaciones",
+    title: "Habitaciones",
+    subtitle: "Espacios de descanso y confort",
+    description:
+      "Habitaciones amplias, ventiladas y llenas de luz natural. Cada espacio está diseñado pensando en la comodidad y seguridad de nuestros residentes, con camas especializadas, mobiliario ergonómico y detalles que hacen de cada habitación un verdadero hogar.",
+    features: [
+      "Camas hospitalarias ajustables",
+      "Ventilación natural",
+      "Baños adaptados",
+      "Iluminación cálida",
+      "Timbre de emergencia",
+      "Armario personal",
+    ],
+    icon: Home,
+    image: "/instalaciones/habitacion.jpg",
+  },
+  {
+    id: "comedor",
+    title: "Comedor y cocina",
+    subtitle: "Nutrición con amor",
+    description:
+      "Nuestro comedor es un espacio de encuentro y alegría donde compartimos tres comidas diarias balanceadas. La cocina cuenta con todas las normas de higiene y seguridad, preparando alimentos nutritivos adaptados a las necesidades de cada residente.",
+    features: [
+      "Menús nutricionales",
+      "Dietas especiales",
+      "Ambiente familiar",
+      "Cocina industrial",
+      "Horarios flexibles",
+      "Supervisión nutricional",
+    ],
+    icon: Utensils,
+    image: "/instalaciones/comedor.jpg",
+  },
+  {
+    id: "enfermeria",
+    title: "Enfermería",
+    subtitle: "Cuidado profesional 24/7",
+    description:
+      "Contamos con una enfermería equipada y personal de salud disponible las 24 horas. Realizamos seguimiento médico constante, administración de medicamentos y atención de emergencias con todo el amor y profesionalismo que nuestros mayores merecen.",
+    features: [
+      "Atención 24 horas",
+      "Equipos médicos",
+      "Control de medicamentos",
+      "Historia clínica digital",
+      "Convenios de salud",
+      "Emergencias",
+    ],
+    icon: Stethoscope,
+    image: "/instalaciones/enfermeria.png",
+  },
+  {
+    id: "zonas-verdes",
+    title: "Zonas verdes",
+    subtitle: "Conexión con la naturaleza",
+    description:
+      "Amplios jardines y zonas al aire libre donde nuestros residentes pueden disfrutar del sol, pasear, meditar o simplemente respirar aire puro. La naturaleza es parte fundamental de nuestro enfoque de bienestar integral.",
+    features: [
+      "Jardines cuidados",
+      "Senderos accesibles",
+      "Áreas de sombra",
+      "Huerta comunitaria",
+      "Espacios de meditación",
+      "Bancas de descanso",
+    ],
+    icon: TreePine,
+    image: "/instalaciones/verdes.jpg",
+  },
+  {
+    id: "salon-social",
+    title: "Salón social",
+    subtitle: "Encuentro y recreación",
+    description:
+      "Un espacio amplio y acogedor para actividades grupales, celebraciones, terapias recreativas y momentos de convivencia. Aquí se fortalecen los lazos de amistad y se celebra la vida cada día.",
+    features: [
+      "Televisión",
+      "Juegos de mesa",
+      "Actividades grupales",
+      "Celebraciones",
+      "Terapia ocupacional",
+      "Visitas familiares",
+    ],
+    icon: Users,
+    image: "/instalaciones/salonsocial.jpg",
+  },
+  {
+    id: "capilla",
+    title: "Capilla",
+    subtitle: "Paz espiritual",
+    description:
+      "Un espacio sagrado para la oración, reflexión y conexión espiritual. Celebramos misas regulares y ofrecemos acompañamiento espiritual para nutrir el alma de nuestros residentes.",
+    features: [
+      "Misas semanales",
+      "Oración diaria",
+      "Acompañamiento espiritual",
+      "Ambiente de paz",
+      "Celebraciones religiosas",
+      "Meditación",
+    ],
+    icon: Heart,
+    image: "/instalaciones/capilla.png",
+  },
+];
+
+const amenities = [
+  { icon: Wifi,   title: "WiFi",              desc: "Conectividad para videollamadas" },
+  { icon: Shield, title: "Seguridad",         desc: "Vigilancia 24/7" },
+  { icon: Sun,    title: "Luz natural",       desc: "Espacios iluminados" },
+  { icon: Moon,   title: "Atención nocturna", desc: "Cuidado permanente" },
+];
+
+const gallery = [
+  "/instalaciones/galeria1.png",
+  "/instalaciones/galeria2.png",
+  "/instalaciones/galeria3.png",
+  "/instalaciones/galeria4.png",
+  "/instalaciones/galeria5.png",
+  "/instalaciones/galeria6.png",
+];
+
+export default function Instalaciones() {
+  const [activeArea, setActiveArea]       = useState(0);
   const [selectedImage, setSelectedImage] = useState(null);
-  const [activeArea, setActiveArea] = useState(0);
+  const [paused, setPaused]               = useState(false);
+  const pauseTimer                        = useRef(null);
 
-  const areas = [
-    {
-      id: 'habitaciones',
-      title: 'Habitaciones',
-      subtitle: 'Espacios de descanso y confort',
-      description: 'Habitaciones amplias, ventiladas y llenas de luz natural. Cada espacio está diseñado pensando en la comodidad y seguridad de nuestros residentes, con camas especializadas, mobiliario ergonómico y detalles que hacen de cada habitación un verdadero hogar.',
-      features: ['Camas hospitalarias ajustables', 'Ventilación natural', 'Baños adaptados', 'Iluminación cálida', 'Timbre de emergencia', 'Armario personal'],
-      icon: Home,
-      color: 'from-amber-500 to-orange-600',
-      images: [
-        'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=800&q=80',
-        'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?w=800&q=80'
-      ]
-    },
-    {
-      id: 'comedor',
-      title: 'Comedor y Cocina',
-      subtitle: 'Nutrición con amor',
-      description: 'Nuestro comedor es un espacio de encuentro y alegría donde compartimos tres comidas diarias balanceadas. La cocina cuenta con todas las normas de higiene y seguridad, preparando alimentos nutritivos adaptados a las necesidades de cada residente.',
-      features: ['Menús nutricionales', 'Dietas especiales', 'Ambiente familiar', 'Cocina industrial', 'Horarios flexibles', 'Supervisión nutricional'],
-      icon: Utensils,
-      color: 'from-emerald-500 to-teal-600',
-      images: [
-        'https://images.unsplash.com/photo-1567521464027-f127ff144326?w=800&q=80',
-        'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&q=80'
-      ]
-    },
-    {
-      id: 'enfermeria',
-      title: 'Enfermería',
-      subtitle: 'Cuidado profesional 24/7',
-      description: 'Contamos con una enfermería equipada y personal de salud disponible las 24 horas. Realizamos seguimiento médico constante, administración de medicamentos y atención de emergencias con todo el amor y profesionalismo que nuestros mayores merecen.',
-      features: ['Atención 24 horas', 'Equipos médicos', 'Control de medicamentos', 'Historia clínica digital', 'Convenios de salud', 'Emergencias'],
-      icon: Stethoscope,
-      color: 'from-blue-500 to-indigo-600',
-      images: [
-        'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&q=80',
-        'https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=800&q=80'
-      ]
-    },
-    {
-      id: 'zonas-verdes',
-      title: 'Zonas Verdes',
-      subtitle: 'Conexión con la naturaleza',
-      description: 'Amplios jardines y zonas al aire libre donde nuestros residentes pueden disfrutar del sol, pasear, meditar o simplemente respirar aire puro. La naturaleza es parte fundamental de nuestro enfoque de bienestar integral.',
-      features: ['Jardines cuidados', 'Senderos accesibles', 'Áreas de sombra', 'Huerta comunitaria', 'Espacios de meditación', 'Bancas de descanso'],
-      icon: TreePine,
-      color: 'from-green-500 to-emerald-600',
-      images: [
-        'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=800&q=80',
-        'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80'
-      ]
-    },
-    {
-      id: 'salon-social',
-      title: 'Salón Social',
-      subtitle: 'Encuentro y recreación',
-      description: 'Un espacio amplio y acogedor para actividades grupales, celebraciones, terapias recreativas y momentos de convivencia. Aquí se fortalecen los lazos de amistad y se celebra la vida cada día.',
-      features: ['Televisión', 'Juegos de mesa', 'Actividades grupales', 'Celebraciones', 'Terapia ocupacional', 'Visitas familiares'],
-      icon: Users,
-      color: 'from-purple-500 to-violet-600',
-      images: [
-        'https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&q=80',
-        'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&q=80'
-      ]
-    },
-    {
-      id: 'capilla',
-      title: 'Capilla',
-      subtitle: 'Paz espiritual',
-      description: 'Un espacio sagrado para la oración, reflexión y conexión espiritual. Celebramos misas regulares y ofrecemos acompañamiento espiritual para nutrir el alma de nuestros residentes.',
-      features: ['Misas semanales', 'Oración diaria', 'Acompañamiento espiritual', 'Ambiente de paz', 'Celebraciones religiosas', 'Meditación'],
-      icon: Heart,
-      color: 'from-rose-500 to-pink-600',
-      images: [
-        'https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=800&q=80',
-        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80'
-      ]
-    }
-  ];
+  const next = useCallback(() => setActiveArea((p) => (p + 1) % areas.length), []);
+  const prev = useCallback(() => setActiveArea((p) => (p - 1 + areas.length) % areas.length), []);
 
-  const amenities = [
-    { icon: Wifi, title: 'WiFi', desc: 'Conectividad para videollamadas' },
-    { icon: Shield, title: 'Seguridad', desc: 'Vigilancia 24/7' },
-    { icon: Sun, title: 'Luz Natural', desc: 'Espacios iluminados' },
-    { icon: Moon, title: 'Atención Nocturna', desc: 'Cuidado permanente' }
-  ];
+  const handleManual = useCallback(
+    (fn) => {
+      fn();
+      setPaused(true);
+      if (pauseTimer.current) clearTimeout(pauseTimer.current);
+      pauseTimer.current = setTimeout(() => setPaused(false), 3000);
+    },
+    []
+  );
 
-  const gallery = [
-    'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?w=600&q=80',
-    'https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=600&q=80',
-    'https://images.unsplash.com/photo-1581579438747-1dc8d17bbce4?w=600&q=80',
-    'https://images.unsplash.com/photo-1516733968668-dbdce39c4651?w=600&q=80',
-    'https://images.unsplash.com/photo-1586105251261-72a756497a11?w=600&q=80',
-    'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=600&q=80'
-  ];
+  useEffect(() => {
+    if (paused) return;
+    const id = setInterval(next, 2000);
+    return () => clearInterval(id);
+  }, [paused, next]);
+
+  useEffect(() => () => { if (pauseTimer.current) clearTimeout(pauseTimer.current); }, []);
 
   return (
     <>
       <Header />
-      <div className="min-h-screen bg-gradient-to-b from-amber-50 to-white">
-        {/* Hero Section */}
-        <section className="relative min-h-[70vh] flex items-center overflow-hidden">
-          <div className="absolute inset-0">
-            <img src="https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?w=1920&q=80" alt="Instalaciones Hero" className="w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-r from-amber-900/80 via-amber-800/60 to-transparent" />
+
+      <div style={{ minHeight: "100vh", backgroundColor: "#ffffff" }}>
+
+        {/* ── HERO ── */}
+        <section style={{ position: "relative", overflow: "hidden" }}>
+          <div style={{ position: "absolute", inset: 0 }}>
+            <Image
+              src="/instalaciones/principal.jpg"
+              alt="Instalaciones Fundación Hojas de Otoño"
+              fill
+              priority
+              quality={100}
+              sizes="100vw"
+              style={{ objectFit: "cover", objectPosition: "center center" }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                background:
+                  "linear-gradient(to bottom, rgba(0,0,0,0.70), rgba(0,0,0,0.40), rgba(255,255,255,0.05))",
+              }}
+            />
           </div>
-          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32">
-            <div className="max-w-2xl">
-              <span className="inline-block px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm font-medium mb-6">
-                <MapPin className="w-4 h-4 inline mr-2" />
+
+          <div
+            style={{
+              position: "relative",
+              zIndex: 10,
+              maxWidth: "80rem",
+              margin: "0 auto",
+              padding: "7rem 1.5rem 5rem",
+            }}
+          >
+            <div style={{ maxWidth: "42rem" }}>
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.5rem",
+                  borderRadius: "9999px",
+                  border: "1px solid rgba(255,255,255,0.25)",
+                  backgroundColor: "rgba(255,255,255,0.10)",
+                  padding: "0.5rem 1rem",
+                  color: "rgba(255,255,255,0.90)",
+                  fontSize: "0.875rem",
+                  backdropFilter: "blur(4px)",
+                  marginBottom: "1.25rem",
+                }}
+              >
+                <MapPin style={{ width: "1rem", height: "1rem", marginRight: "0.25rem" }} />
                 Caramanta, Antioquia
-              </span>
-              <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">
-                Nuestras <span className="text-amber-300">Instalaciones</span>
+              </div>
+
+              <h1
+                style={{
+                  fontSize: "clamp(2.25rem, 5vw, 3.75rem)",
+                  fontWeight: 600,
+                  letterSpacing: "-0.02em",
+                  color: "#ffffff",
+                  lineHeight: 1.15,
+                  marginBottom: "1.25rem",
+                }}
+              >
+                Nuestras instalaciones
               </h1>
-              <p className="text-xl text-white/90 mb-8 leading-relaxed">
-                Un hogar diseñado con amor, donde cada espacio está pensado para el bienestar, confort y felicidad de nuestros residentes.
+
+              <p
+                style={{
+                  fontSize: "1.125rem",
+                  color: "rgba(255,255,255,0.90)",
+                  lineHeight: 1.7,
+                  marginBottom: "2rem",
+                }}
+              >
+                Un hogar diseñado con amor, donde cada espacio está pensado para el
+                bienestar, confort y felicidad de nuestros residentes.
               </p>
-              <a href="#areas" className="inline-flex items-center bg-white text-amber-700 px-8 py-4 rounded-full font-semibold hover:bg-amber-50 transition-all transform hover:scale-105 shadow-xl">
-                Explorar espacios <ChevronRight className="w-5 h-5 ml-2" />
+
+              <a
+                href="#areas"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  borderRadius: "9999px",
+                  backgroundColor: "#ffffff",
+                  color: TEAL,
+                  padding: "0.75rem 1.75rem",
+                  fontWeight: 600,
+                  textDecoration: "none",
+                  fontSize: "0.95rem",
+                }}
+              >
+                Explorar espacios
+                <ChevronRight style={{ width: "1.1rem", height: "1.1rem", marginLeft: "0.4rem" }} />
               </a>
             </div>
           </div>
-          <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-amber-50 to-transparent" />
+
+          <div
+            style={{
+              position: "absolute",
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: "4rem",
+              background: "linear-gradient(to top, #ffffff, transparent)",
+            }}
+          />
         </section>
 
-        {/* Amenities Quick View */}
-        <section className="py-12 -mt-16 relative z-20">
-          <div className="max-w-5xl mx-auto px-4">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {/* ── AMENITIES ── */}
+        <section style={{ marginTop: "-2.5rem", position: "relative", zIndex: 20, padding: "0 1rem" }}>
+          <div style={{ maxWidth: "64rem", margin: "0 auto" }}>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
+                gap: "1rem",
+              }}
+            >
               {amenities.map((item, i) => (
-                <div key={i} className="bg-white rounded-2xl p-6 shadow-xl text-center transform hover:-translate-y-2 transition-all">
-                  <item.icon className="w-10 h-10 text-amber-500 mx-auto mb-3" />
-                  <h4 className="font-bold text-gray-800 mb-1">{item.title}</h4>
-                  <p className="text-gray-500 text-sm">{item.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Areas Section */}
-        <section id="areas" className="py-20 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto">
-            <div className="text-center mb-16">
-              <span className="text-amber-600 font-semibold text-lg">Espacios diseñados con amor</span>
-              <h2 className="text-4xl md:text-5xl font-bold text-gray-800 mt-2 mb-4">Nuestras Áreas</h2>
-              <p className="text-xl text-gray-600 max-w-3xl mx-auto">Cada rincón de nuestra fundación está pensado para brindar comodidad, seguridad y felicidad</p>
-            </div>
-
-            {/* Area Tabs */}
-            <div className="flex flex-wrap justify-center gap-3 mb-12">
-              {areas.map((area, i) => (
-                <button
-                  key={area.id}
-                  onClick={() => setActiveArea(i)}
-                  className={`flex items-center px-6 py-3 rounded-full font-medium transition-all ${
-                    activeArea === i
-                      ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-lg'
-                      : 'bg-white text-gray-600 hover:bg-amber-50 shadow'
-                  }`}
-                >
-                  <area.icon className="w-5 h-5 mr-2" />
-                  {area.title}
-                </button>
-              ))}
-            </div>
-
-            {/* Active Area Detail */}
-            <div className="bg-white rounded-3xl shadow-2xl overflow-hidden">
-              <div className="grid lg:grid-cols-2">
-                <div className="relative h-80 lg:h-auto">
-                  <img src={areas[activeArea].images[0]} alt={areas[activeArea].title} className="w-full h-full object-cover" />
-                  <div className={`absolute inset-0 bg-gradient-to-t ${areas[activeArea].color} opacity-20`} />
-                  <div className={`absolute top-6 left-6 inline-flex p-4 rounded-2xl bg-gradient-to-br ${areas[activeArea].color} text-white shadow-lg`}>
-                    {React.createElement(areas[activeArea].icon, { className: "w-8 h-8" })}
-                  </div>
-                </div>
-                <div className="p-10 lg:p-12">
-                  <span className="text-amber-600 font-medium">{areas[activeArea].subtitle}</span>
-                  <h3 className="text-3xl md:text-4xl font-bold text-gray-800 mt-2 mb-6">{areas[activeArea].title}</h3>
-                  <p className="text-gray-600 text-lg leading-relaxed mb-8">{areas[activeArea].description}</p>
-                  <div className="grid grid-cols-2 gap-4">
-                    {areas[activeArea].features.map((feature, i) => (
-                      <div key={i} className="flex items-center">
-                        <div className={`w-2 h-2 rounded-full bg-gradient-to-r ${areas[activeArea].color} mr-3`} />
-                        <span className="text-gray-700">{feature}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Area Navigation */}
-            <div className="flex justify-center gap-4 mt-8">
-              <button
-                onClick={() => setActiveArea((prev) => (prev - 1 + areas.length) % areas.length)}
-                className="p-4 bg-white rounded-full shadow-lg hover:shadow-xl transition-all hover:-translate-x-1"
-              >
-                <ChevronLeft className="w-6 h-6 text-gray-600" />
-              </button>
-              <button
-                onClick={() => setActiveArea((prev) => (prev + 1) % areas.length)}
-                className="p-4 bg-white rounded-full shadow-lg hover:shadow-xl transition-all hover:translate-x-1"
-              >
-                <ChevronRight className="w-6 h-6 text-gray-600" />
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Gallery */}
-        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-amber-100 to-orange-100">
-          <div className="max-w-7xl mx-auto">
-            <div className="text-center mb-12">
-              <span className="text-amber-600 font-semibold text-lg">Momentos especiales</span>
-              <h2 className="text-4xl md:text-5xl font-bold text-gray-800 mt-2 mb-4">Galería</h2>
-              <p className="text-xl text-gray-600">Imágenes que reflejan el amor y la vida en nuestro hogar</p>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              {gallery.map((img, i) => (
                 <div
                   key={i}
-                  onClick={() => setSelectedImage(img)}
-                  className={`relative overflow-hidden rounded-2xl cursor-pointer transform hover:scale-105 transition-all shadow-lg ${
-                    i === 0 ? 'md:col-span-2 md:row-span-2' : ''
-                  }`}
+                  style={{
+                    borderRadius: "1rem",
+                    backgroundColor: "#ffffff",
+                    border: "1px solid rgba(0,0,0,0.05)",
+                    boxShadow: "0 1px 6px rgba(0,0,0,0.08)",
+                    padding: "1.25rem",
+                    textAlign: "center",
+                  }}
                 >
-                  <img src={img} alt={`Galería ${i + 1}`} className={`w-full object-cover ${i === 0 ? 'h-full min-h-64' : 'h-48 md:h-56'}`} />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 hover:opacity-100 transition-opacity flex items-end p-6">
-                    <span className="text-white font-medium">Ver imagen</span>
-                  </div>
+                  <item.icon
+                    style={{
+                      width: "1.75rem",
+                      height: "1.75rem",
+                      color: TEAL,
+                      margin: "0 auto 0.6rem",
+                    }}
+                  />
+                  <h4
+                    style={{
+                      fontWeight: 600,
+                      fontSize: "0.9rem",
+                      color: TEXT_DARK,
+                      marginBottom: "0.2rem",
+                    }}
+                  >
+                    {item.title}
+                  </h4>
+                  <p style={{ fontSize: "0.75rem", color: TEXT_MID }}>{item.desc}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Image Modal */}
-        {selectedImage && (
-          <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4" onClick={() => setSelectedImage(null)}>
-            <button className="absolute top-6 right-6 text-white hover:text-amber-400 transition-colors">
-              <X className="w-8 h-8" />
-            </button>
-            <img src={selectedImage} alt="Imagen ampliada" className="max-w-full max-h-[90vh] rounded-lg shadow-2xl" />
-          </div>
-        )}
+        {/* ── AREAS SLIDER ── */}
+        <section id="areas" style={{ padding: "5rem 1.5rem" }}>
+          <div style={{ maxWidth: "72rem", margin: "0 auto" }}>
 
-        {/* Info Section */}
-        <section className="py-20 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto">
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-              <div>
-                <span className="text-amber-600 font-semibold text-lg">¿Por qué elegirnos?</span>
-                <h2 className="text-4xl font-bold text-gray-800 mt-2 mb-6">Un hogar con todo lo que necesitan</h2>
-                <p className="text-gray-600 text-lg mb-8 leading-relaxed">
-                  Nuestras instalaciones en Caramanta, Antioquia, están diseñadas siguiendo los más altos estándares de calidad y seguridad para el cuidado de personas mayores. Cada detalle ha sido pensado con amor para crear un ambiente donde nuestros residentes se sientan en casa.
+            <div style={{ maxWidth: "42rem", marginBottom: "2.5rem" }}>
+              <p style={{ fontSize: "0.8rem", fontWeight: 600, color: TEAL }}>
+                Espacios diseñados con amor
+              </p>
+              <h2
+                style={{
+                  marginTop: "0.5rem",
+                  fontSize: "clamp(1.75rem, 3vw, 2.5rem)",
+                  fontWeight: 600,
+                  color: TEXT_DARK,
+                }}
+              >
+                Nuestras áreas
+              </h2>
+              <p style={{ marginTop: "1rem", color: TEXT_MID, lineHeight: 1.7 }}>
+                Cada rincón está pensado para brindar comodidad, seguridad y felicidad.
+              </p>
+            </div>
+
+            {/* Tabs */}
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "0.5rem",
+                marginBottom: "2rem",
+              }}
+            >
+              {areas.map((area, i) => {
+                const active = activeArea === i;
+                return (
+                  <button
+                    key={area.id}
+                    onClick={() => handleManual(() => setActiveArea(i))}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "0.4rem",
+                      padding: "0.5rem 1.1rem",
+                      borderRadius: "9999px",
+                      border: active ? "none" : "1px solid rgba(0,0,0,0.08)",
+                      backgroundColor: active ? TEAL : "#ffffff",
+                      color: active ? "#ffffff" : TEXT_MID,
+                      fontWeight: 500,
+                      fontSize: "0.85rem",
+                      cursor: "pointer",
+                      boxShadow: active
+                        ? "0 2px 8px rgba(83,116,115,0.35)"
+                        : "0 1px 3px rgba(0,0,0,0.06)",
+                      transition: "all 0.2s",
+                    }}
+                  >
+                    <area.icon style={{ width: "0.9rem", height: "0.9rem" }} />
+                    {area.title}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active area card */}
+            <div
+              style={{
+                borderRadius: "1.25rem",
+                overflow: "hidden",
+                border: "1px solid rgba(0,0,0,0.05)",
+                boxShadow: "0 2px 12px rgba(0,0,0,0.08)",
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+              }}
+            >
+              {/* Image */}
+              <div style={{ position: "relative", minHeight: "320px" }}>
+                <Image
+                  src={areas[activeArea].image}
+                  alt={areas[activeArea].title}
+                  fill
+                  quality={90}
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  style={{ objectFit: "cover" }}
+                />
+                {/* Icon badge */}
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "1.25rem",
+                    left: "1.25rem",
+                    width: "2.75rem",
+                    height: "2.75rem",
+                    borderRadius: "0.75rem",
+                    backgroundColor: "rgba(255,255,255,0.90)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    boxShadow: "0 2px 8px rgba(0,0,0,0.12)",
+                  }}
+                >
+                  {React.createElement(areas[activeArea].icon, {
+                    style: { width: "1.25rem", height: "1.25rem", color: TEAL },
+                  })}
+                </div>
+              </div>
+
+              {/* Content */}
+              <div
+                style={{
+                  padding: "2.5rem",
+                  backgroundColor: "#ffffff",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "center",
+                }}
+              >
+                <p style={{ fontSize: "0.8rem", fontWeight: 600, color: TEAL }}>
+                  {areas[activeArea].subtitle}
                 </p>
-                <div className="space-y-4">
-                  {[
-                    { icon: Shield, text: 'Instalaciones seguras y accesibles' },
-                    { icon: Heart, text: 'Ambiente cálido y familiar' },
-                    { icon: Stethoscope, text: 'Atención médica permanente' },
-                    { icon: Users, text: 'Personal capacitado y amoroso' }
-                  ].map((item, i) => (
-                    <div key={i} className="flex items-center space-x-4">
-                      <div className="p-3 bg-amber-100 rounded-xl">
-                        <item.icon className="w-6 h-6 text-amber-600" />
-                      </div>
-                      <span className="text-gray-700 font-medium">{item.text}</span>
+                <h3
+                  style={{
+                    marginTop: "0.4rem",
+                    fontSize: "clamp(1.4rem, 2.5vw, 1.9rem)",
+                    fontWeight: 600,
+                    color: TEXT_DARK,
+                    marginBottom: "1rem",
+                  }}
+                >
+                  {areas[activeArea].title}
+                </h3>
+                <p
+                  style={{
+                    color: TEXT_MID,
+                    lineHeight: 1.7,
+                    fontSize: "0.95rem",
+                    marginBottom: "1.5rem",
+                  }}
+                >
+                  {areas[activeArea].description}
+                </p>
+
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: "0.6rem",
+                  }}
+                >
+                  {areas[activeArea].features.map((feature, i) => (
+                    <div
+                      key={i}
+                      style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}
+                    >
+                      <span
+                        style={{
+                          width: "0.375rem",
+                          height: "0.375rem",
+                          borderRadius: "9999px",
+                          backgroundColor: TEAL_LIGHT,
+                          flexShrink: 0,
+                          display: "inline-block",
+                        }}
+                      />
+                      <span style={{ fontSize: "0.82rem", color: TEXT_MID }}>{feature}</span>
                     </div>
                   ))}
                 </div>
               </div>
-              <div className="relative">
-                <img src="https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=800&q=80" alt="Nuestro hogar" className="rounded-3xl shadow-2xl" />
-                <div className="absolute -bottom-6 -left-6 bg-gradient-to-r from-amber-500 to-orange-600 text-white p-8 rounded-2xl shadow-xl">
-                  <div className="text-4xl font-bold mb-1">49</div>
-                  <div className="text-white/90">Residentes<br />capacidad 2025</div>
-                </div>
-              </div>
             </div>
-          </div>
-        </section>
 
-        {/* Location */}
-        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50">
-          <div className="max-w-5xl mx-auto">
-            <div className="bg-white rounded-3xl shadow-xl overflow-hidden">
-              <div className="grid md:grid-cols-2">
-                <div className="p-10 md:p-12">
-                  <span className="text-amber-600 font-semibold">Encuéntranos</span>
-                  <h3 className="text-3xl font-bold text-gray-800 mt-2 mb-6">Nuestra Ubicación</h3>
-                  <div className="space-y-6">
-                    <div className="flex items-start space-x-4">
-                      <div className="p-3 bg-amber-100 rounded-xl">
-                        <MapPin className="w-6 h-6 text-amber-600" />
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-gray-800">Dirección</h4>
-                        <p className="text-gray-600">Caramanta, Antioquia, Colombia</p>
-                      </div>
-                    </div>
-                    <div className="flex items-start space-x-4">
-                      <div className="p-3 bg-amber-100 rounded-xl">
-                        <Phone className="w-6 h-6 text-amber-600" />
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-gray-800">Teléfono</h4>
-                        <p className="text-gray-600">Contáctanos para más información</p>
-                      </div>
-                    </div>
-                    <div className="flex items-start space-x-4">
-                      <div className="p-3 bg-amber-100 rounded-xl">
-                        <Clock className="w-6 h-6 text-amber-600" />
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-gray-800">Horario de visitas</h4>
-                        <p className="text-gray-600">Todos los días de 8:00 AM a 5:00 PM</p>
-                      </div>
-                    </div>
-                  </div>
-                  <Link href="/apoyar" className="inline-flex items-center mt-8 bg-gradient-to-r from-amber-500 to-orange-600 text-white px-8 py-4 rounded-full font-semibold hover:from-amber-600 hover:to-orange-700 transition-all transform hover:scale-105 shadow-lg">
-                    <Heart className="w-5 h-5 mr-2" /> Visítanos
-                  </Link>
-                </div>
-                <div className="h-64 md:h-auto bg-gray-200">
-                  <iframe
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15867.542742853125!2d-75.64166!3d5.54944!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e4418c26a8f0001%3A0x1234567890abcdef!2sCaramanta%2C%20Antioquia!5e0!3m2!1ses!2sco!4v1234567890"
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0, minHeight: '300px' }}
-                    allowFullScreen=""
-                    loading="lazy"
-                    title="Ubicación"
+            {/* Prev / Next + dots */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "1rem",
+                marginTop: "1.5rem",
+              }}
+            >
+              <button
+                onClick={() => handleManual(prev)}
+                style={{
+                  width: "2.5rem",
+                  height: "2.5rem",
+                  borderRadius: "9999px",
+                  border: "1px solid rgba(0,0,0,0.08)",
+                  backgroundColor: "#ffffff",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                  boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
+                }}
+              >
+                <ChevronLeft style={{ width: "1.1rem", height: "1.1rem", color: TEXT_MID }} />
+              </button>
+
+              <div style={{ display: "flex", gap: "0.4rem" }}>
+                {areas.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => handleManual(() => setActiveArea(i))}
+                    style={{
+                      width: activeArea === i ? "1.5rem" : "0.5rem",
+                      height: "0.5rem",
+                      borderRadius: "9999px",
+                      backgroundColor: activeArea === i ? TEAL : "rgba(83,116,115,0.25)",
+                      border: "none",
+                      cursor: "pointer",
+                      transition: "all 0.3s",
+                      padding: 0,
+                    }}
                   />
+                ))}
+              </div>
+
+              <button
+                onClick={() => handleManual(next)}
+                style={{
+                  width: "2.5rem",
+                  height: "2.5rem",
+                  borderRadius: "9999px",
+                  border: "1px solid rgba(0,0,0,0.08)",
+                  backgroundColor: "#ffffff",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                  boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
+                }}
+              >
+                <ChevronRight style={{ width: "1.1rem", height: "1.1rem", color: TEXT_MID }} />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* ── GALERÍA ── */}
+        <section style={{ padding: "5rem 1.5rem", backgroundColor: BG_SOFT }}>
+          <div style={{ maxWidth: "72rem", margin: "0 auto" }}>
+            <div style={{ maxWidth: "42rem", marginBottom: "2.5rem" }}>
+              <p style={{ fontSize: "0.8rem", fontWeight: 600, color: TEAL }}>
+                Momentos especiales
+              </p>
+              <h2
+                style={{
+                  marginTop: "0.5rem",
+                  fontSize: "clamp(1.75rem, 3vw, 2.5rem)",
+                  fontWeight: 600,
+                  color: TEXT_DARK,
+                }}
+              >
+                Galería
+              </h2>
+              <p style={{ marginTop: "1rem", color: TEXT_MID, lineHeight: 1.7 }}>
+                Imágenes que reflejan el amor y la vida en nuestro hogar.
+              </p>
+            </div>
+
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+                gridAutoRows: "200px",
+                gap: "0.75rem",
+              }}
+            >
+              {gallery.map((img, i) => (
+                <div
+                  key={i}
+                  onClick={() => setSelectedImage(img)}
+                  style={{
+                    position: "relative",
+                    borderRadius: "0.875rem",
+                    overflow: "hidden",
+                    cursor: "pointer",
+                    border: "1px solid rgba(0,0,0,0.06)",
+                    gridColumn: i === 0 ? "span 2" : "span 1",
+                    gridRow: i === 0 ? "span 2" : "span 1",
+                  }}
+                >
+                  <Image
+                    src={img}
+                    alt={"Galería " + (i + 1)}
+                    fill
+                    quality={85}
+                    sizes="(max-width: 600px) 100vw, 33vw"
+                    style={{ objectFit: "cover", transition: "transform 0.3s" }}
+                  />
+                  <div
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      background: "linear-gradient(to top, rgba(0,0,0,0.45), transparent)",
+                      opacity: 0,
+                      transition: "opacity 0.3s",
+                      display: "flex",
+                      alignItems: "flex-end",
+                      padding: "1rem",
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.opacity = "1")}
+                    onMouseLeave={(e) => (e.currentTarget.style.opacity = "0")}
+                  >
+                    <span style={{ color: "#ffffff", fontSize: "0.8rem", fontWeight: 500 }}>
+                      Ver imagen
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── MODAL ── */}
+        {selectedImage && (
+          <div
+            onClick={() => setSelectedImage(null)}
+            style={{
+              position: "fixed",
+              inset: 0,
+              backgroundColor: "rgba(0,0,0,0.90)",
+              zIndex: 50,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "1rem",
+            }}
+          >
+            <button
+              onClick={() => setSelectedImage(null)}
+              style={{
+                position: "absolute",
+                top: "1.5rem",
+                right: "1.5rem",
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                color: "#ffffff",
+              }}
+            >
+              <X style={{ width: "2rem", height: "2rem" }} />
+            </button>
+            <img
+              src={selectedImage}
+              alt="Imagen ampliada"
+              style={{
+                maxWidth: "100%",
+                maxHeight: "90vh",
+                borderRadius: "0.75rem",
+                boxShadow: "0 8px 32px rgba(0,0,0,0.4)",
+              }}
+            />
+          </div>
+        )}
+
+        {/* ── INFO ── */}
+        <section style={{ padding: "5rem 1.5rem" }}>
+          <div
+            style={{
+              maxWidth: "72rem",
+              margin: "0 auto",
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+              gap: "3rem",
+              alignItems: "center",
+            }}
+          >
+            <div>
+              <p style={{ fontSize: "0.8rem", fontWeight: 600, color: TEAL }}>
+                Por qué elegirnos
+              </p>
+              <h2
+                style={{
+                  marginTop: "0.5rem",
+                  fontSize: "clamp(1.75rem, 3vw, 2.25rem)",
+                  fontWeight: 600,
+                  color: TEXT_DARK,
+                  marginBottom: "1rem",
+                }}
+              >
+                Un hogar con todo lo que necesitan
+              </h2>
+              <p style={{ color: TEXT_MID, lineHeight: 1.7, marginBottom: "2rem" }}>
+                Nuestras instalaciones en Caramanta, Antioquia, están diseñadas con los
+                más altos estándares de calidad y seguridad. Cada detalle ha sido pensado
+                con amor para crear un ambiente donde nuestros residentes se sientan en casa.
+              </p>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.875rem" }}>
+                {[
+                  { icon: Shield,      text: "Instalaciones seguras y accesibles" },
+                  { icon: Heart,       text: "Ambiente cálido y familiar" },
+                  { icon: Stethoscope, text: "Atención médica permanente" },
+                  { icon: Users,       text: "Personal capacitado y amoroso" },
+                ].map((item, i) => (
+                  <div
+                    key={i}
+                    style={{ display: "flex", alignItems: "center", gap: "0.875rem" }}
+                  >
+                    <div
+                      style={{
+                        width: "2.5rem",
+                        height: "2.5rem",
+                        borderRadius: "0.75rem",
+                        backgroundColor: "rgba(138,234,229,0.20)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexShrink: 0,
+                      }}
+                    >
+                      <item.icon style={{ width: "1.1rem", height: "1.1rem", color: TEAL }} />
+                    </div>
+                    <span style={{ fontSize: "0.9rem", color: TEXT_DARK, fontWeight: 500 }}>
+                      {item.text}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Imagen + badge */}
+            <div style={{ position: "relative" }}>
+              <div
+                style={{
+                  borderRadius: "1.5rem",
+                  overflow: "hidden",
+                  border: "1px solid rgba(0,0,0,0.08)",
+                  boxShadow: "0 2px 12px rgba(0,0,0,0.08)",
+                }}
+              >
+                <Image
+                  src="/instalaciones/ultimaimagen.jpg"
+                  alt="Nuestro hogar"
+                  width={800}
+                  height={600}
+                  quality={90}
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  style={{ width: "100%", height: "420px", objectFit: "cover" }}
+                />
+              </div>
+
+              <div
+                style={{
+                  position: "absolute",
+                  bottom: "-1.5rem",
+                  left: "-1rem",
+                  backgroundColor: TEAL,
+                  color: "#ffffff",
+                  borderRadius: "1rem",
+                  padding: "1.25rem 1.5rem",
+                  boxShadow: "0 4px 16px rgba(83,116,115,0.35)",
+                }}
+              >
+                <div style={{ fontSize: "2rem", fontWeight: 600, lineHeight: 1 }}>49</div>
+                <div style={{ fontSize: "0.8rem", opacity: 0.9, marginTop: "0.25rem" }}>
+                  Residentes
+                  <br />
+                  capacidad 2025
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* CTA */}
-        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-amber-600 to-orange-600">
-          <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">¿Te gustaría conocernos?</h2>
-            <p className="text-xl text-white/90 mb-10">Agenda una visita y conoce de cerca el amor con el que cuidamos a nuestros mayores</p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/apoyar" className="inline-flex items-center justify-center bg-white text-amber-700 px-10 py-5 rounded-full font-semibold text-lg hover:bg-amber-50 transition-all transform hover:scale-105 shadow-xl">
-                <Heart className="w-6 h-6 mr-3" /> Quiero Ayudar
-              </Link>
-              <Link href="/nosotros" className="inline-flex items-center justify-center border-2 border-white text-white px-10 py-5 rounded-full font-semibold text-lg hover:bg-white hover:text-amber-700 transition-all">
-                Conoce Nuestra Historia
-              </Link>
+        {/* ── UBICACIÓN ── */}
+        <section style={{ padding: "5rem 1.5rem", backgroundColor: BG_SOFT }}>
+          <div style={{ maxWidth: "60rem", margin: "0 auto" }}>
+            <div
+              style={{
+                borderRadius: "1.25rem",
+                overflow: "hidden",
+                border: "1px solid rgba(0,0,0,0.05)",
+                boxShadow: "0 2px 12px rgba(0,0,0,0.07)",
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+              }}
+            >
+              {/* Info */}
+              <div style={{ padding: "2.5rem", backgroundColor: "#ffffff" }}>
+                <p style={{ fontSize: "0.8rem", fontWeight: 600, color: TEAL }}>
+                  Encuéntranos
+                </p>
+                <h3
+                  style={{
+                    marginTop: "0.5rem",
+                    fontSize: "1.75rem",
+                    fontWeight: 600,
+                    color: TEXT_DARK,
+                    marginBottom: "1.75rem",
+                  }}
+                >
+                  Nuestra ubicación
+                </h3>
+
+                <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+                  {[
+                    {
+                      icon: MapPin,
+                      title: "Dirección",
+                      desc: "Caramanta, Antioquia, Colombia",
+                    },
+                    {
+                      icon: Phone,
+                      title: "Teléfono",
+                      desc: "Contáctanos para más información",
+                    },
+                    {
+                      icon: Clock,
+                      title: "Horario de visitas",
+                      desc: "Todos los días de 8:00 AM a 5:00 PM",
+                    },
+                  ].map((item, i) => (
+                    <div
+                      key={i}
+                      style={{ display: "flex", alignItems: "flex-start", gap: "0.875rem" }}
+                    >
+                      <div
+                        style={{
+                          width: "2.5rem",
+                          height: "2.5rem",
+                          borderRadius: "0.75rem",
+                          backgroundColor: "rgba(138,234,229,0.20)",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <item.icon style={{ width: "1.1rem", height: "1.1rem", color: TEAL }} />
+                      </div>
+                      <div>
+                        <h4
+                          style={{
+                            fontWeight: 600,
+                            fontSize: "0.875rem",
+                            color: TEXT_DARK,
+                            marginBottom: "0.2rem",
+                          }}
+                        >
+                          {item.title}
+                        </h4>
+                        <p style={{ fontSize: "0.82rem", color: TEXT_MID }}>{item.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <Link
+                  href="/contacto"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    marginTop: "2rem",
+                    borderRadius: "9999px",
+                    backgroundColor: TEAL,
+                    color: "#ffffff",
+                    padding: "0.75rem 1.75rem",
+                    fontWeight: 600,
+                    textDecoration: "none",
+                    fontSize: "0.9rem",
+                  }}
+                >
+                  <Heart style={{ width: "1rem", height: "1rem", marginRight: "0.5rem" }} />
+                  Visítanos
+                </Link>
+              </div>
+
+              {/* Mapa */}
+              {/* Mapa */}
+<div style={{ minHeight: "300px" }}>
+  <iframe
+    src="https://www.google.com/maps?q=5.5459,-75.64565&z=18&output=embed"
+    width="100%"
+    height="100%"
+    style={{ border: 0, minHeight: "300px", display: "block" }}
+    allowFullScreen
+    loading="lazy"
+    title="Ubicación Fundación Hojas de Otoño"
+  />
+</div>
             </div>
           </div>
         </section>
+
+        {/* ── CTA ── */}
+        <section style={{ padding: "5rem 1.5rem" }}>
+          <div style={{ maxWidth: "52rem", margin: "0 auto" }}>
+            <div
+              style={{
+                borderRadius: "1.5rem",
+                border: "1px solid rgba(0,0,0,0.05)",
+                backgroundColor: BG_SOFT,
+                padding: "3rem",
+                textAlign: "center",
+              }}
+            >
+              <h2
+                style={{
+                  fontSize: "clamp(1.75rem, 3vw, 2.5rem)",
+                  fontWeight: 600,
+                  color: TEXT_DARK,
+                }}
+              >
+                ¿Te gustaría conocernos?
+              </h2>
+              <p
+                style={{
+                  marginTop: "1rem",
+                  color: TEXT_MID,
+                  fontSize: "1.05rem",
+                  lineHeight: 1.6,
+                }}
+              >
+                Agenda una visita y conoce de cerca el amor con el que cuidamos
+                a nuestros mayores.
+              </p>
+
+              <div
+                style={{
+                  marginTop: "2rem",
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "0.75rem",
+                  justifyContent: "center",
+                }}
+              >
+                <Link
+                  href="/apoyar"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    borderRadius: "9999px",
+                    backgroundColor: TEAL,
+                    color: "#ffffff",
+                    padding: "0.75rem 1.75rem",
+                    fontWeight: 600,
+                    textDecoration: "none",
+                    fontSize: "0.95rem",
+                  }}
+                >
+                  <Heart style={{ width: "1rem", height: "1rem", marginRight: "0.5rem" }} />
+                  Quiero ayudar
+                </Link>
+
+                <Link
+                  href="/nosotros"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    borderRadius: "9999px",
+                    border: "1px solid rgba(83,116,115,0.40)",
+                    color: TEAL,
+                    padding: "0.75rem 1.75rem",
+                    fontWeight: 600,
+                    textDecoration: "none",
+                    fontSize: "0.95rem",
+                  }}
+                >
+                  Conoce nuestra historia
+                  <ChevronRight style={{ width: "1rem", height: "1rem", marginLeft: "0.4rem" }} />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
       </div>
+
       <Footer />
     </>
   );
-};
-
-export default Instalaciones;
+}
