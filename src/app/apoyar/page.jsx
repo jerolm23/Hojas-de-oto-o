@@ -1,241 +1,323 @@
-import React from 'react';
-import Header from '@/components/header/page';
-import Footer from '@/components/footer/page';
-import { Heart, Gift, Users, DollarSign, Package, HandHeart, Handshake, Sparkles, TrendingUp, Star } from 'lucide-react';
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import Header from "@/components/header/page";
+import Footer from "@/components/footer/page";
+import {
+  Heart,
+  DollarSign,
+  Package,
+  Users,
+  Gift,
+  Handshake,
+  Sparkles,
+  TrendingUp,
+  Star,
+  ChevronRight,
+  Calendar,
+  Phone,
+  Mail,
+  MapPin,
+} from "lucide-react";
 
 const Apoyar = () => {
-  const formasApoyo = [
-    {
-      icon: <Heart className="w-12 h-12" />,
-      title: "Plan Padrino",
-      descripcion: "Conviértete en el ángel guardian de una persona mayor",
-      detalle: "Con tu aporte mensual garantizas alimentación, medicamentos y cuidados permanentes. Tu generosidad cambia vidas.",
-      beneficios: [
-        "Seguimiento personalizado de tu apadrinado",
-        "Actualizaciones mensuales de su estado",
-        "Posibilidad de visitarlo cuando quieras",
-        "Certificado de donación mensual"
-      ],
-      monto: "Desde $50.000/mes",
-      color: "from-rose-500 to-pink-600",
-      id: "plan-padrino"
-    },
-    {
-      icon: <DollarSign className="w-12 h-12" />,
-      title: "Donación Única",
-      descripcion: "Cada aporte cuenta, sin importar el monto",
-      detalle: "Tu donación puntual ayuda a cubrir gastos específicos como tratamientos médicos, mejoras en infraestructura o eventos especiales.",
-      beneficios: [
-        "Donación del monto que prefieras",
-        "Certificado tributario",
-        "Reporte del uso de tu donación",
-        "Reconocimiento en redes sociales"
-      ],
-      monto: "El valor que desees",
-      color: "from-emerald-500 to-teal-600",
-      id: "donaciones"
-    },
-    {
-      icon: <Package className="w-12 h-12" />,
-      title: "Donación en Especie",
-      descripcion: "Dona lo que más necesitamos",
-      detalle: "Alimentos no perecederos, medicamentos, artículos de aseo, ropa, cobijas y elementos para el cuidado diario.",
-      beneficios: [
-        "Impacto directo e inmediato",
-        "Lista actualizada de necesidades",
-        "Recepción personalizada",
-        "Certificado de donación"
-      ],
-      monto: "Mercados, medicinas, pañales",
-      color: "from-amber-500 to-orange-600",
-      id: "donaciones"
-    },
-    {
-      icon: <Users className="w-12 h-12" />,
-      title: "Voluntariado",
-      descripcion: "Comparte tu tiempo y talento con nosotros",
-      detalle: "Tu compañía, conocimientos y cariño alegran los días de nuestros residentes. Actividades, talleres, conversaciones y más.",
-      beneficios: [
-        "Horarios flexibles",
-        "Capacitación incluida",
-        "Certificado de voluntariado",
-        "Experiencia enriquecedora"
-      ],
-      monto: "Tu tiempo y cariño",
-      color: "from-blue-500 to-indigo-600",
-      id: "voluntariado"
-    },
-    {
-      icon: <Gift className="w-12 h-12" />,
-      title: "Campaña de Alimentos",
-      descripcion: "Ayúdanos a llenar la despensa",
-      detalle: "Productos de la canasta familiar que garantizan la alimentación nutritiva y balanceada de nuestros abuelos cada día.",
-      beneficios: [
-        "Lista específica de productos",
-        "Entregas programadas",
-        "Seguimiento del impacto",
-        "Reconocimiento público"
-      ],
-      monto: "Arroz, aceite, panela, granos",
-      color: "from-purple-500 to-pink-600",
-      id: "alimentos"
-    },
-    {
-      icon: <Handshake className="w-12 h-12" />,
-      title: "Convenios Empresariales",
-      descripcion: "RSE que transforma vidas",
-      detalle: "Tu empresa puede ser aliada estratégica mediante donaciones, patrocinios o programas de responsabilidad social corporativa.",
-      beneficios: [
-        "Logo en nuestras instalaciones",
-        "Mención en redes sociales",
-        "Certificación de RSE",
-        "Reportes de impacto detallados"
-      ],
-      monto: "Planes personalizados",
-      color: "from-indigo-500 to-purple-600",
-      id: "donaciones"
-    }
-  ];
+  const img = useMemo(
+    () => ({
+      hero: "/apoyar/lasdos.png",
+    }),
+    []
+  );
 
-  const necesidadesActuales = [
-    { item: "Pañales para adulto", urgencia: "Alta", icon: "🩺" },
-    { item: "Medicamentos de uso continuo", urgencia: "Alta", icon: "💊" },
-    { item: "Alimentos no perecederos", urgencia: "Media", icon: "🥫" },
-    { item: "Productos de aseo personal", urgencia: "Media", icon: "🧴" },
-    { item: "Cobijas y ropa abrigada", urgencia: "Media", icon: "🧥" },
-    { item: "Sillas de ruedas", urgencia: "Baja", icon: "♿" }
-  ];
+  const formasApoyo = useMemo(
+    () => [
+      {
+        icon: Heart,
+        title: "Plan Padrino",
+        descripcion: "Conviértete en el ángel guardián de una persona mayor",
+        detalle:
+          "Con tu aporte mensual garantizas alimentación, medicamentos y cuidados permanentes. Tu generosidad cambia vidas.",
+        beneficios: [
+          "Seguimiento personalizado de tu apadrinado",
+          "Actualizaciones mensuales de su estado",
+          "Posibilidad de visitarlo cuando quieras",
+          "Certificado de donación mensual",
+        ],
+        monto: "Desde $50.000/mes",
+        id: "plan-padrino",
+      },
+      {
+        icon: DollarSign,
+        title: "Donación Única",
+        descripcion: "Cada aporte cuenta, sin importar el monto",
+        detalle:
+          "Tu donación puntual ayuda a cubrir gastos específicos como tratamientos médicos, mejoras en infraestructura o eventos especiales.",
+        beneficios: [
+          "Donación del monto que prefieras",
+          "Certificado tributario",
+          "Reporte del uso de tu donación",
+          "Reconocimiento en redes sociales",
+        ],
+        monto: "El valor que desees",
+        id: "donaciones",
+      },
+      {
+        icon: Package,
+        title: "Donación en Especie",
+        descripcion: "Dona lo que más necesitamos",
+        detalle:
+          "Alimentos no perecederos, medicamentos, artículos de aseo, ropa, cobijas y elementos para el cuidado diario.",
+        beneficios: [
+          "Impacto directo e inmediato",
+          "Lista actualizada de necesidades",
+          "Recepción personalizada",
+          "Certificado de donación",
+        ],
+        monto: "Mercados, medicinas, pañales",
+        id: "donaciones",
+      },
+      {
+        icon: Users,
+        title: "Voluntariado",
+        descripcion: "Comparte tu tiempo y talento con nosotros",
+        detalle:
+          "Tu compañía, conocimientos y cariño alegran los días de nuestros residentes. Actividades, talleres, conversaciones y más.",
+        beneficios: [
+          "Horarios flexibles",
+          "Capacitación incluida",
+          "Certificado de voluntariado",
+          "Experiencia enriquecedora",
+        ],
+        monto: "Tu tiempo y cariño",
+        id: "voluntariado",
+      },
+      {
+        icon: Gift,
+        title: "Campaña de Alimentos",
+        descripcion: "Ayúdanos a llenar la despensa",
+        detalle:
+          "Productos de la canasta familiar que garantizan la alimentación nutritiva y balanceada de nuestros abuelos cada día.",
+        beneficios: [
+          "Lista específica de productos",
+          "Entregas programadas",
+          "Seguimiento del impacto",
+          "Reconocimiento público",
+        ],
+        monto: "Arroz, aceite, panela, granos",
+        id: "alimentos",
+      },
+      {
+        icon: Handshake,
+        title: "Convenios Empresariales",
+        descripcion: "RSE que transforma vidas",
+        detalle:
+          "Tu empresa puede ser aliada estratégica mediante donaciones, patrocinios o programas de responsabilidad social corporativa.",
+        beneficios: [
+          "Logo en nuestras instalaciones",
+          "Mención en redes sociales",
+          "Certificación de RSE",
+          "Reportes de impacto detallados",
+        ],
+        monto: "Planes personalizados",
+        id: "empresas",
+      },
+    ],
+    []
+  );
 
-  const impacto = [
-    {
-      monto: "$50.000",
-      logro: "Alimentación por 1 día",
-      descripcion: "Para una persona mayor",
-      icon: <Sparkles className="w-8 h-8" />
-    },
-    {
-      monto: "$150.000",
-      logro: "Medicamentos mensuales",
-      descripcion: "Tratamiento básico completo",
-      icon: <TrendingUp className="w-8 h-8" />
-    },
-    {
-      monto: "$300.000",
-      logro: "Sostenimiento completo",
-      descripcion: "Apadrinamiento mensual",
-      icon: <Star className="w-8 h-8" />
-    },
-    {
-      monto: "$500.000",
-      logro: "Tratamiento especializado",
-      descripcion: "Atención médica avanzada",
-      icon: <Heart className="w-8 h-8" />
-    }
-  ];
+  const necesidades = useMemo(
+    () => [
+      { item: "Pañales para adulto", urgencia: "Alta", emoji: "🩺" },
+      { item: "Medicamentos de uso continuo", urgencia: "Alta", emoji: "💊" },
+      { item: "Alimentos no perecederos", urgencia: "Media", emoji: "🥫" },
+      { item: "Productos de aseo personal", urgencia: "Media", emoji: "🧴" },
+      { item: "Cobijas y ropa abrigada", urgencia: "Media", emoji: "🧥" },
+      { item: "Sillas de ruedas", urgencia: "Baja", emoji: "♿" },
+    ],
+    []
+  );
+
+  const impacto = useMemo(
+    () => [
+      {
+        monto: "$50.000",
+        logro: "Alimentación por 1 día",
+        desc: "Para una persona mayor",
+        icon: Sparkles,
+      },
+      {
+        monto: "$150.000",
+        logro: "Medicamentos mensuales",
+        desc: "Tratamiento básico completo",
+        icon: TrendingUp,
+      },
+      {
+        monto: "$300.000",
+        logro: "Sostenimiento completo",
+        desc: "Apadrinamiento mensual",
+        icon: Star,
+      },
+      {
+        monto: "$500.000",
+        logro: "Tratamiento especializado",
+        desc: "Atención médica avanzada",
+        icon: Heart,
+      },
+    ],
+    []
+  );
+
+  const razones = useMemo(
+    () => [
+      {
+        emoji: "❤️",
+        title: "Amor Real",
+        desc: "Cada donación es un acto de amor que cambia la vida de una persona mayor que más lo necesita.",
+      },
+      {
+        emoji: "🤝",
+        title: "Transparencia Total",
+        desc: "Te informamos exactamente cómo se usan tus recursos y el impacto que generan.",
+      },
+      {
+        emoji: "🌟",
+        title: "Legado de Vida",
+        desc: "Tu apoyo crea un legado de amor y dignidad para quienes más lo merecen.",
+      },
+    ],
+    []
+  );
 
   return (
     <>
       <Header />
-      <div className="min-h-screen bg-gradient-to-b from-amber-50 to-white">
-        {/* Hero Impactante */}
-        <section className="relative h-[70vh] min-h-[600px]">
+
+      <div className="min-h-screen bg-white">
+        {/* ── HERO ── */}
+        <section className="relative overflow-hidden">
           <div className="absolute inset-0">
-            <img 
-              src="https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=1920&q=80"
-              alt="Ayudar"
-              className="w-full h-full object-cover"
+            <Image
+              src={img.hero}
+              alt="Cómo puedes ayudar – Fundación Hojas de Otoño"
+              fill
+              priority
+              className="object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 to-black/50" />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/45 to-white/10" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(138,234,229,0.18),transparent_40%),radial-gradient(circle_at_70%_40%,rgba(255,255,255,0.12),transparent_45%)]" />
           </div>
-          
-          <div className="relative h-full flex items-center">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="max-w-3xl">
-                <h1 className="text-5xl md:text-7xl font-bold text-white mb-6">
-                  Cómo Puedes Ayudar
-                </h1>
-                <p className="text-2xl md:text-3xl text-white/90 mb-8 leading-relaxed">
-                  Con muy poco, ayudas mucho. Tu solidaridad transforma vidas y llena de esperanza el corazón de nuestros abuelos.
-                </p>
-                <div className="flex flex-wrap gap-4">
-                  <a href="#formas-apoyo" className="bg-white text-amber-700 px-8 py-4 rounded-full font-bold text-lg hover:bg-amber-50 transition-all transform hover:scale-105 shadow-2xl">
-                    Ver Opciones
-                  </a>
-                  <a href="https://wa.me/573226438588" target="_blank" rel="noopener noreferrer" className="border-2 border-white text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-white hover:text-amber-700 transition-all transform hover:scale-105">
-                    Contactar Ahora
-                  </a>
-                </div>
+
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-20 md:pt-28 md:pb-24">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-white/90 text-sm backdrop-blur">
+                <span className="h-2 w-2 rounded-full bg-[#8AEAE5]" />
+                Tu ayuda transforma vidas
               </div>
+
+              <h1 className="mt-6 text-4xl md:text-6xl font-semibold tracking-tight text-white">
+                Cómo Puedes Ayudar
+              </h1>
+
+              <p className="mt-5 text-base md:text-lg text-white/90 leading-relaxed">
+                Con muy poco, ayudas mucho. Tu solidaridad llena de esperanza
+                el corazón de nuestros abuelos y transforma su realidad cada día.
+              </p>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a
+                  href="#formas-apoyo"
+                  className="inline-flex items-center justify-center rounded-full bg-white text-[#537473] px-6 py-3 font-semibold hover:bg-white/90 transition"
+                >
+                  <Heart className="w-5 h-5 mr-2" />
+                  Ver opciones
+                </a>
+                <a
+                  href="https://wa.me/573226438588"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center rounded-full border border-white/40 text-white px-6 py-3 font-semibold hover:bg-white/10 transition"
+                >
+                  Contactar ahora <ChevronRight className="w-5 h-5 ml-2" />
+                </a>
+              </div>
+
+              <p className="mt-8 text-sm text-white/75 leading-relaxed">
+                En Hojas de Otoño, cada aporte —grande o pequeño— devuelve
+                dignidad y compañía a quienes más lo merecen.
+              </p>
             </div>
           </div>
+
+          <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white to-transparent" />
         </section>
 
-        {/* Formas de Apoyo Detalladas */}
+        {/* ── FORMAS DE APOYO ── */}
         <section id="formas-apoyo" className="py-20 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
-                Formas de Vinculación
+          <div className="max-w-5xl mx-auto">
+            <div className="max-w-2xl">
+              <p className="text-sm font-semibold text-[#537473]">Formas de vinculación</p>
+              <h2 className="mt-2 text-3xl md:text-4xl font-semibold text-[#1f2f2e]">
+                Elige cómo quieres ayudar
               </h2>
-              <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                Elige la manera que más se ajuste a tus posibilidades. Todas son valiosas y necesarias.
+              <p className="mt-4 text-[#6a8a89] leading-relaxed">
+                Todas las formas de apoyo son valiosas y necesarias. Elige la que
+                más se ajuste a tus posibilidades.
               </p>
             </div>
 
-            <div className="space-y-8">
-              {formasApoyo.map((forma, index) => (
+            <div className="mt-12 space-y-6">
+              {formasApoyo.map((forma, i) => (
                 <div
-                  key={index}
+                  key={i}
                   id={forma.id}
-                  className="group bg-white rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-300 overflow-hidden"
+                  className="rounded-2xl border border-black/5 bg-white shadow-sm p-6 md:p-8"
                 >
-                  <div className="grid md:grid-cols-3 gap-8">
-                    {/* Lado Izquierdo - Info Principal */}
-                    <div className="md:col-span-2 p-8 md:p-12">
-                      <div className="flex items-start gap-6 mb-6">
-                        <div className={`flex-shrink-0 p-4 rounded-2xl bg-gradient-to-br ${forma.color} text-white transform group-hover:scale-110 transition-transform`}>
-                          {forma.icon}
+                  <div className="grid md:grid-cols-[1fr_220px] gap-8 items-start">
+                    {/* Info */}
+                    <div>
+                      <div className="flex items-start gap-4 mb-4">
+                        <div className="h-11 w-11 rounded-xl bg-[#8AEAE5]/25 flex items-center justify-center flex-shrink-0">
+                          <forma.icon className="w-5 h-5 text-[#537473]" />
                         </div>
                         <div>
-                          <h3 className="text-3xl font-bold text-gray-800 mb-2">
+                          <h3 className="text-xl font-semibold text-[#1f2f2e]">
                             {forma.title}
                           </h3>
-                          <p className="text-lg text-gray-600">
+                          <p className="mt-1 text-sm text-[#6a8a89]">
                             {forma.descripcion}
                           </p>
                         </div>
                       </div>
 
-                      <p className="text-gray-700 mb-6 leading-relaxed">
+                      <p className="text-[#6a8a89] leading-relaxed mb-5">
                         {forma.detalle}
                       </p>
 
-                      <div className="grid sm:grid-cols-2 gap-3">
-                        {forma.beneficios.map((beneficio, i) => (
-                          <div key={i} className="flex items-start space-x-2">
-                            <span className={`w-1.5 h-1.5 rounded-full bg-gradient-to-r ${forma.color} mt-2 flex-shrink-0`} />
-                            <span className="text-sm text-gray-600">{beneficio}</span>
+                      <div className="grid sm:grid-cols-2 gap-2">
+                        {forma.beneficios.map((b, j) => (
+                          <div key={j} className="flex items-start gap-3">
+                            <span className="mt-2 h-2 w-2 rounded-full bg-[#8AEAE5] flex-shrink-0" />
+                            <span className="text-sm text-[#6a8a89]">{b}</span>
                           </div>
                         ))}
                       </div>
                     </div>
 
-                    {/* Lado Derecho - CTA */}
-                    <div className={`bg-gradient-to-br ${forma.color} p-8 md:p-12 flex flex-col justify-center text-white`}>
-                      <div className="text-center">
-                        <p className="text-sm uppercase tracking-wider mb-2 opacity-90">
-                          Aporte Sugerido
-                        </p>
-                        <p className="text-3xl font-bold mb-6">
-                          {forma.monto}
-                        </p>
-                        <a 
-                          href="/contacto"
-                          className="block w-full bg-white text-gray-800 px-6 py-4 rounded-full font-bold hover:bg-gray-100 transition-all transform hover:scale-105 shadow-xl"
-                        >
-                          Quiero Ayudar
-                        </a>
-                      </div>
+                    {/* CTA lateral */}
+                    <div className="rounded-2xl bg-[#f7fbfb] border border-black/5 p-6 flex flex-col items-center text-center gap-4">
+                      <p className="text-xs font-semibold text-[#537473] uppercase tracking-wide">
+                        Aporte sugerido
+                      </p>
+                      <p className="text-lg font-semibold text-[#1f2f2e] leading-snug">
+                        {forma.monto}
+                      </p>
+                      <a
+                        href="/contacto"
+                        className="w-full inline-flex items-center justify-center rounded-full bg-[#537473] text-white px-5 py-2.5 text-sm font-semibold hover:bg-[#3d5756] transition"
+                      >
+                        Quiero ayudar
+                      </a>
                     </div>
                   </div>
                 </div>
@@ -244,192 +326,238 @@ const Apoyar = () => {
           </div>
         </section>
 
-        {/* Necesidades Actuales */}
-        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-rose-50 to-pink-50">
-          <div className="max-w-7xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold text-gray-800 mb-4">
-                Necesidades Actuales
+        {/* ── NECESIDADES ACTUALES ── */}
+        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[#f7fbfb]">
+          <div className="max-w-5xl mx-auto">
+            <div className="max-w-2xl">
+              <p className="text-sm font-semibold text-[#537473]">Lo que más necesitamos</p>
+              <h2 className="mt-2 text-3xl md:text-4xl font-semibold text-[#1f2f2e]">
+                Necesidades actuales
               </h2>
-              <p className="text-xl text-gray-600">
-                Esto es lo que más necesitamos en este momento
+              <p className="mt-4 text-[#6a8a89] leading-relaxed">
+                Estas son las prioridades del hogar en este momento. Tu aporte
+                en especie tiene un impacto inmediato.
               </p>
             </div>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {necesidadesActuales.map((necesidad, index) => (
+            <div className="mt-10 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {necesidades.map((n, i) => (
                 <div
-                  key={index}
-                  className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all"
+                  key={i}
+                  className="rounded-2xl border border-black/5 bg-white shadow-sm p-6"
                 >
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-4xl">{necesidad.icon}</span>
-                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-                      necesidad.urgencia === 'Alta' ? 'bg-red-100 text-red-700' :
-                      necesidad.urgencia === 'Media' ? 'bg-yellow-100 text-yellow-700' :
-                      'bg-green-100 text-green-700'
-                    }`}>
-                      Urgencia {necesidad.urgencia}
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-3xl">{n.emoji}</span>
+                    <span
+                      className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                        n.urgencia === "Alta"
+                          ? "bg-red-50 text-red-600"
+                          : n.urgencia === "Media"
+                          ? "bg-amber-50 text-amber-600"
+                          : "bg-emerald-50 text-emerald-600"
+                      }`}
+                    >
+                      Urgencia {n.urgencia}
                     </span>
                   </div>
-                  <h3 className="text-lg font-bold text-gray-800">
-                    {necesidad.item}
-                  </h3>
+                  <h3 className="text-base font-semibold text-[#1f2f2e]">{n.item}</h3>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Información Bancaria Destacada */}
+        {/* ── EL IMPACTO DE TU AYUDA ── */}
         <section className="py-20 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-4xl mx-auto">
-            <div className="bg-gradient-to-br from-amber-600 to-orange-600 rounded-3xl shadow-2xl overflow-hidden">
-              <div className="p-8 md:p-12">
-                <h2 className="text-4xl font-bold text-white mb-8 text-center">
-                  Información para Donaciones
-                </h2>
-                
-                <div className="space-y-6">
-                  <div className="bg-white/10 backdrop-blur-sm p-6 rounded-xl border-2 border-white/20">
-                    <h3 className="font-bold text-white mb-4 text-xl flex items-center">
-                      <span className="mr-3">🏦</span> Datos Bancarios
-                    </h3>
-                    <div className="space-y-2 text-white/90">
-                      <p><strong>Razón Social:</strong> Fundación Hojas de Otoño</p>
-                      <p><strong>NIT:</strong> 900123055-8</p>
-                      <p><strong>Banco:</strong> [Pendiente por definir]</p>
-                      <p><strong>Tipo de cuenta:</strong> [Pendiente por definir]</p>
-                      <p><strong>Número de cuenta:</strong> [Pendiente por definir]</p>
-                    </div>
-                  </div>
-
-                  <div className="bg-white/10 backdrop-blur-sm p-6 rounded-xl border-2 border-white/20">
-                    <h3 className="font-bold text-white mb-4 text-xl flex items-center">
-                      <span className="mr-3">📱</span> Contacto Directo
-                    </h3>
-                    <div className="space-y-2 text-white/90">
-                      <p><strong>WhatsApp:</strong> 322 643 8588</p>
-                      <p><strong>Email:</strong> fundacionhojasdeotono@gmail.com</p>
-                      <p><strong>Dirección:</strong> Carrera 22 Ospina No.16-41, Caramanta</p>
-                    </div>
-                  </div>
-
-                  <div className="bg-white/10 backdrop-blur-sm p-6 rounded-xl border-2 border-white/20">
-                    <h3 className="font-bold text-white mb-4 text-xl flex items-center">
-                      <span className="mr-3">📋</span> Certificado de Donación
-                    </h3>
-                    <p className="text-white/90">
-                      Todas las donaciones tienen certificado tributario. Una vez realices tu aporte, contáctanos para enviarte tu certificado de inmediato.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* El Impacto de tu Ayuda */}
-        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50">
-          <div className="max-w-7xl mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
-                El Impacto de tu Ayuda
+          <div className="max-w-5xl mx-auto">
+            <div className="max-w-2xl">
+              <p className="text-sm font-semibold text-[#537473]">Tu generosidad en números</p>
+              <h2 className="mt-2 text-3xl md:text-4xl font-semibold text-[#1f2f2e]">
+                El impacto de tu ayuda
               </h2>
-              <p className="text-xl text-gray-600">
-                Así transformas vidas con tu generosidad
+              <p className="mt-4 text-[#6a8a89] leading-relaxed">
+                Así transformas vidas concretas con tu aporte.
               </p>
             </div>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {impacto.map((item, index) => (
+            <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {impacto.map((item, i) => (
                 <div
-                  key={index}
-                  className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all text-center transform hover:-translate-y-2"
+                  key={i}
+                  className="rounded-2xl border border-black/5 bg-white shadow-sm p-6 text-center"
                 >
-                  <div className="inline-flex p-4 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white mb-4">
-                    {item.icon}
+                  <div className="h-10 w-10 rounded-xl bg-[#8AEAE5]/25 flex items-center justify-center mx-auto">
+                    <item.icon className="w-5 h-5 text-[#537473]" />
                   </div>
-                  <div className="text-4xl font-bold text-amber-600 mb-2">
+                  <div className="mt-4 text-2xl font-semibold text-[#537473]">
                     {item.monto}
                   </div>
-                  <div className="text-gray-800 font-bold mb-2">
+                  <div className="mt-1 text-sm font-semibold text-[#1f2f2e]">
                     {item.logro}
                   </div>
-                  <p className="text-sm text-gray-600">
-                    {item.descripcion}
-                  </p>
+                  <p className="mt-1 text-xs text-[#6a8a89]">{item.desc}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Testimonios / Por qué donar */}
-        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-amber-100 to-orange-100">
-          <div className="max-w-7xl mx-auto">
-            <div className="grid md:grid-cols-3 gap-8">
-              <div className="bg-white rounded-2xl p-8 shadow-lg text-center">
-                <div className="text-6xl mb-4">❤️</div>
-                <h3 className="text-2xl font-bold text-gray-800 mb-3">
-                  Amor Real
+        {/* ── INFORMACIÓN BANCARIA ── */}
+        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[#f7fbfb]">
+          <div className="max-w-5xl mx-auto">
+            <div className="max-w-2xl">
+              <p className="text-sm font-semibold text-[#537473]">Datos para donar</p>
+              <h2 className="mt-2 text-3xl md:text-4xl font-semibold text-[#1f2f2e]">
+                Información para donaciones
+              </h2>
+              <p className="mt-4 text-[#6a8a89] leading-relaxed">
+                Todas las donaciones tienen certificado tributario. Contáctanos
+                una vez realices tu aporte para enviarte el certificado de inmediato.
+              </p>
+            </div>
+
+            <div className="mt-10 grid md:grid-cols-3 gap-4">
+              {/* Bancaria */}
+              <div className="rounded-2xl border border-black/5 bg-white shadow-sm p-6">
+                <div className="h-10 w-10 rounded-xl bg-[#537473]/10 flex items-center justify-center mb-4">
+                  <DollarSign className="w-5 h-5 text-[#537473]" />
+                </div>
+                <h3 className="text-lg font-semibold text-[#1f2f2e] mb-3">
+                  Datos Bancarios
                 </h3>
-                <p className="text-gray-600 leading-relaxed">
-                  Cada donación es un acto de amor que cambia la vida de una persona mayor que más lo necesita
-                </p>
+                <div className="space-y-2 text-sm text-[#6a8a89]">
+                  <p>
+                    <span className="font-semibold text-[#1f2f2e]">Razón Social:</span>{" "}
+                    Fundación Hojas de Otoño
+                  </p>
+                  <p>
+                    <span className="font-semibold text-[#1f2f2e]">NIT:</span> 900123055-8
+                  </p>
+                  <p>
+                    <span className="font-semibold text-[#1f2f2e]">Banco:</span>{" "}
+                    Pendiente por definir
+                  </p>
+                  <p>
+                    <span className="font-semibold text-[#1f2f2e]">Tipo de cuenta:</span>{" "}
+                    Pendiente por definir
+                  </p>
+                  <p>
+                    <span className="font-semibold text-[#1f2f2e]">N° de cuenta:</span>{" "}
+                    Pendiente por definir
+                  </p>
+                </div>
               </div>
 
-              <div className="bg-white rounded-2xl p-8 shadow-lg text-center">
-                <div className="text-6xl mb-4">🤝</div>
-                <h3 className="text-2xl font-bold text-gray-800 mb-3">
-                  Transparencia Total
+              {/* Contacto */}
+              <div className="rounded-2xl border border-black/5 bg-white shadow-sm p-6">
+                <div className="h-10 w-10 rounded-xl bg-[#8AEAE5]/30 flex items-center justify-center mb-4">
+                  <Phone className="w-5 h-5 text-[#537473]" />
+                </div>
+                <h3 className="text-lg font-semibold text-[#1f2f2e] mb-3">
+                  Contacto Directo
                 </h3>
-                <p className="text-gray-600 leading-relaxed">
-                  Te informamos exactamente cómo se usan tus recursos y el impacto que generan
-                </p>
+                <div className="space-y-3 text-sm text-[#6a8a89]">
+                  <div className="flex items-start gap-2">
+                    <Phone className="w-4 h-4 mt-0.5 text-[#537473] flex-shrink-0" />
+                    <span>322 643 8588</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <Mail className="w-4 h-4 mt-0.5 text-[#537473] flex-shrink-0" />
+                    <span>fundacionhojasdeotono@gmail.com</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <MapPin className="w-4 h-4 mt-0.5 text-[#537473] flex-shrink-0" />
+                    <span>Carrera 22 Ospina No.16-41, Caramanta, Antioquia</span>
+                  </div>
+                </div>
               </div>
 
-              <div className="bg-white rounded-2xl p-8 shadow-lg text-center">
-                <div className="text-6xl mb-4">🌟</div>
-                <h3 className="text-2xl font-bold text-gray-800 mb-3">
-                  Legado de Vida
+              {/* Certificado */}
+              <div className="rounded-2xl border border-black/5 bg-white shadow-sm p-6">
+                <div className="h-10 w-10 rounded-xl bg-[#8AEAE5]/30 flex items-center justify-center mb-4">
+                  <Star className="w-5 h-5 text-[#537473]" />
+                </div>
+                <h3 className="text-lg font-semibold text-[#1f2f2e] mb-3">
+                  Certificado de Donación
                 </h3>
-                <p className="text-gray-600 leading-relaxed">
-                  Tu apoyo crea un legado de amor y dignidad para quienes más lo merecen
+                <p className="text-sm text-[#6a8a89] leading-relaxed">
+                  Todas las donaciones tienen certificado tributario. Una vez
+                  realices tu aporte, contáctanos y te lo enviamos de inmediato.
                 </p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* CTA Final Poderoso */}
+        {/* ── POR QUÉ DONAR ── */}
         <section className="py-20 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-800 mb-6">
-              ¿Listo para Cambiar Vidas?
-            </h2>
-            <p className="text-xl text-gray-600 mb-12 leading-relaxed">
-              Hoy es el día perfecto para comenzar a hacer la diferencia. Cada aporte, grande o pequeño, transforma realidades y llena de esperanza el corazón de nuestros abuelos.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a 
-                href="https://wa.me/573226438588" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="bg-gradient-to-r from-amber-600 to-orange-600 text-white px-10 py-5 rounded-full font-bold text-lg hover:shadow-2xl transition-all transform hover:scale-105"
-              >
-                Donar por WhatsApp
-              </a>
-              <a 
-                href="/contacto" 
-                className="border-2 border-amber-600 text-amber-700 px-10 py-5 rounded-full font-bold text-lg hover:bg-amber-600 hover:text-white transition-all transform hover:scale-105"
-              >
-                Más Información
-              </a>
+          <div className="max-w-5xl mx-auto">
+            <div className="max-w-2xl mb-10">
+              <p className="text-sm font-semibold text-[#537473]">Razones que importan</p>
+              <h2 className="mt-2 text-3xl md:text-4xl font-semibold text-[#1f2f2e]">
+                ¿Por qué confiar en nosotros?
+              </h2>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-4">
+              {razones.map((r, i) => (
+                <div
+                  key={i}
+                  className="rounded-2xl border border-black/5 bg-white shadow-sm p-6"
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="mt-2 h-2.5 w-2.5 rounded-full bg-[#8AEAE5] flex-shrink-0" />
+                    <div>
+                      <span className="text-2xl">{r.emoji}</span>
+                      <h4 className="mt-2 text-lg font-semibold text-[#1f2f2e]">
+                        {r.title}
+                      </h4>
+                      <p className="mt-2 text-[#6a8a89] text-sm leading-relaxed">
+                        {r.desc}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── CTA FINAL ── */}
+        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[#f7fbfb]">
+          <div className="max-w-5xl mx-auto">
+            <div className="rounded-3xl border border-black/5 bg-white p-10 md:p-12 text-center shadow-sm">
+              <h2 className="text-3xl md:text-4xl font-semibold text-[#1f2f2e]">
+                ¿Listo para cambiar vidas?
+              </h2>
+              <p className="mt-4 text-[#6a8a89] text-lg leading-relaxed">
+                Hoy es el día perfecto para hacer la diferencia. Cada aporte,
+                grande o pequeño, transforma realidades y llena de esperanza el
+                corazón de nuestros abuelos.
+              </p>
+
+              <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+                <a
+                  href="https://wa.me/573226438588"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center rounded-full bg-[#537473] text-white px-7 py-3 font-semibold hover:bg-[#3d5756] transition"
+                >
+                  <Heart className="w-5 h-5 mr-2" />
+                  Donar por WhatsApp
+                </a>
+                <Link
+                  href="/contacto"
+                  className="inline-flex items-center justify-center rounded-full border border-[#537473]/30 text-[#537473] px-7 py-3 font-semibold hover:bg-[#f7fbfb] transition"
+                >
+                  Más información <ChevronRight className="w-5 h-5 ml-2" />
+                </Link>
+              </div>
             </div>
           </div>
         </section>
       </div>
+
       <Footer />
     </>
   );
