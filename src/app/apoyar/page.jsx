@@ -130,10 +130,10 @@ const Apoyar = () => {
     () => [
       { item: "Pañales para adulto", urgencia: "Alta", emoji: "🩺" },
       { item: "Medicamentos de uso continuo", urgencia: "Alta", emoji: "💊" },
-      { item: "Alimentos no perecederos", urgencia: "Media", emoji: "🥫" },
-      { item: "Productos de aseo personal", urgencia: "Media", emoji: "🧴" },
-      { item: "Cobijas y ropa abrigada", urgencia: "Media", emoji: "🧥" },
-      { item: "Sillas de ruedas", urgencia: "Baja", emoji: "♿" },
+      { item: "Alimentos no perecederos", urgencia: "Alta", emoji: "🥫" },
+      { item: "Productos de aseo personal", urgencia: "Alta", emoji: "🧴" },
+      { item: "Cobijas y ropa abrigada", urgencia: "Alta", emoji: "🧥" },
+      { item: "Sillas de ruedas", urgencia: "Alta", emoji: "♿" },
     ],
     []
   );
@@ -435,15 +435,15 @@ const Apoyar = () => {
                   </p>
                   <p>
                     <span className="font-semibold text-[#1f2f2e]">Banco:</span>{" "}
-                    Pendiente por definir
+                    Bancolombia
                   </p>
                   <p>
                     <span className="font-semibold text-[#1f2f2e]">Tipo de cuenta:</span>{" "}
-                    Pendiente por definir
+                    Ahorros
                   </p>
                   <p>
                     <span className="font-semibold text-[#1f2f2e]">N° de cuenta:</span>{" "}
-                    Pendiente por definir
+                    29800017431
                   </p>
                 </div>
               </div>
